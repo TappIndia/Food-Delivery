@@ -1,4 +1,4 @@
-# 🍔 Food Delivery Database Schema (SQL)
+# 🍔 Food Delivery Database Schema
 
 ---
 
@@ -10,10 +10,22 @@ CREATE TABLE users (
     email VARCHAR(150) UNIQUE,
     phone VARCHAR(15),
     password VARCHAR(255),
-    role VARCHAR(20) DEFAULT 'customer',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    role_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
 );
 ````
+
+---
+
+## 🧑‍💼 roles
+
+```sql
+CREATE TABLE roles (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) -- customer, admin, delivery
+);
+```
 
 ---
 
@@ -108,12 +120,24 @@ CREATE TABLE orders (
     user_id INT,
     restaurant_id INT,
     address_id INT,
+    status_id INT,
     total_amount DECIMAL(10,2),
-    status VARCHAR(30) DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (restaurant_id) REFERENCES restaurants(id),
-    FOREIGN KEY (address_id) REFERENCES addresses(id)
+    FOREIGN KEY (address_id) REFERENCES addresses(id),
+    FOREIGN KEY (status_id) REFERENCES order_status(id)
+);
+```
+
+---
+
+## 📊 order_status
+
+```sql
+CREATE TABLE order_status (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) -- pending, confirmed, preparing, delivered
 );
 ```
 
@@ -141,11 +165,35 @@ CREATE TABLE order_items (
 CREATE TABLE payments (
     id INT PRIMARY KEY,
     order_id INT,
-    payment_method VARCHAR(20),
-    payment_status VARCHAR(20),
+    payment_method_id INT,
+    payment_status_id INT,
     transaction_id VARCHAR(255),
     paid_at TIMESTAMP NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(id)
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id),
+    FOREIGN KEY (payment_status_id) REFERENCES payment_status(id)
+);
+```
+
+---
+
+## 💰 payment_methods
+
+```sql
+CREATE TABLE payment_methods (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) -- cod, upi, card, wallet
+);
+```
+
+---
+
+## 💲 payment_status
+
+```sql
+CREATE TABLE payment_status (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) -- pending, completed, failed
 );
 ```
 
@@ -158,11 +206,23 @@ CREATE TABLE delivery (
     id INT PRIMARY KEY,
     order_id INT,
     delivery_boy_id INT,
-    status VARCHAR(30),
+    status_id INT,
     assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     delivered_at TIMESTAMP NULL,
     FOREIGN KEY (order_id) REFERENCES orders(id),
-    FOREIGN KEY (delivery_boy_id) REFERENCES users(id)
+    FOREIGN KEY (delivery_boy_id) REFERENCES users(id),
+    FOREIGN KEY (status_id) REFERENCES delivery_status(id)
+);
+```
+
+---
+
+## 🚚 delivery_status
+
+```sql
+CREATE TABLE delivery_status (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) -- assigned, picked, delivered
 );
 ```
 
@@ -183,5 +243,33 @@ CREATE TABLE reviews (
 );
 ```
 
-```
+````
 
+---
+
+# 🔥 Why This Design is Better
+
+### ✅ Advantages
+- No hardcoded values → fully dynamic
+- Easy to add new statuses without DB change
+- Cleaner API & validation
+- Industry-level scalable structure
+
+---
+
+# ⚠️ Pro Tip (Important)
+
+Insert master data first:
+
+```sql
+INSERT INTO roles (id, name) VALUES (1, 'customer'), (2, 'admin'), (3, 'delivery');
+````
+
+Same for:
+
+* `order_status`
+* `payment_status`
+* `delivery_status`
+* `payment_methods`
+
+---
