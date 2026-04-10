@@ -242,34 +242,3 @@ CREATE TABLE reviews (
     FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
 );
 ```
-
-````
-
----
-
-# 🔥 Why This Design is Better
-
-### ✅ Advantages
-- No hardcoded values → fully dynamic
-- Easy to add new statuses without DB change
-- Cleaner API & validation
-- Industry-level scalable structure
-
----
-
-# ⚠️ Pro Tip (Important)
-
-Insert master data first:
-
-```sql
-INSERT INTO roles (id, name) VALUES (1, 'customer'), (2, 'admin'), (3, 'delivery');
-````
-
-Same for:
-
-* `order_status`
-* `payment_status`
-* `delivery_status`
-* `payment_methods`
-
----
